@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --mahim-gold: #E6B800;
+    --mahim-gold-soft: #F3D976;
+    --mahim-gold-deep: #B89100;
+    --mahim-cream: #FAF7F2;
+    --mahim-pearl: #F8F5EE;
+    --mahim-ink: #1A1815;
+    --mahim-black: #000000;
+    --mahim-charcoal: #222222;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #FAF7F2;
+    color: #1A1815;
+  }
+
+  body {
+    font-family: 'Vazirmatn', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+    background-color: #FAF7F2;
+  }
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-sans-latin {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-persian {
+  font-family: 'Vazirmatn', sans-serif;
+}
+
+/* Progressive blur golden-hour light washes */
+@keyframes goldenDriftSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes goldenRaySway {
+  0%, 100% {
+    transform: rotate(-18deg) translate3d(0, 0, 0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: rotate(-14deg) translate3d(2%, 3%, 0);
+    opacity: 0.55;
+  }
+}
+
+.animate-golden-drift {
+  animation: goldenDriftSlow 18s ease-in-out infinite;
+}
+
+.animate-golden-ray {
+  animation: goldenRaySway 22s ease-in-out infinite;
+}
+
+/* Ultra-fine custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF7F2;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(230, 184, 0, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(230, 184, 0, 0.65);
+}
