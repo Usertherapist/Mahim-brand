@@ -16,22 +16,22 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
       index: 0,
       en: '01 · Crown Crescent',
       fa: '۰۱ · هلال تاج (بالا)',
-      descEn: 'Carved by C1 (R 62) & C2 (R 62) offset vertically by 20u — echoes the top arch of a silk headscarf.',
-      descFa: 'حاصل تقاطع دو دایره C1 و C2 با شعاع ۶۲ و جابه‌جایی عمودی — تداعی‌گر قوس بالایی شال.',
+      descEn: 'Carved by C1 (R 53.3) & C2 (R 53.2) offset vertically by 25u — forms the tall arched headscarf crown.',
+      descFa: 'حاصل تقاطع دو دایره C1 و C2 با شعاع ۵۳.۳ و جابه‌جایی عمودی ۲۵ واحد — قوس بلند بالایی شال.',
     },
     {
       index: 1,
       en: '02 · Inner Drape',
       fa: '۰۲ · هلال میانی (چین درونی)',
-      descEn: 'Carved by C3 (R 58) & C4 (R 55) — frames the serene negative space of the female face.',
-      descFa: 'حاصل تقاطع دایره‌های C3 و C4 — دربرگیرنده فضای منفی آرام چهره زنانه.',
+      descEn: 'Carved by C3 (R 47.2) & C4 (R 48.6) — frames the serene negative space of the female face.',
+      descFa: 'حاصل تقاطع دایره‌های C3 و C4 با شعاع ۴۷.۲ و ۴۸.۶ — دربرگیرنده فضای منفی آرام چهره زنانه.',
     },
     {
       index: 2,
       en: '03 · Outer Drape',
       fa: '۰۳ · هلال بیرونی (سیالیت شال)',
-      descEn: 'Carved by C5 (R 66) & C6 (R 63) — anchors the silhouette with a sweeping golden crescent.',
-      descFa: 'حاصل تقاطع دایره‌های C5 و C6 — تکمیل‌کننده ریتم سیال و ایستایی نشان.',
+      descEn: 'Carved by C5 (R 57.4) & C6 (R 59.8) — sweeps gracefully around the base and up the right side.',
+      descFa: 'حاصل تقاطع دایره‌های C5 و C6 با شعاع ۵۷.۴ و ۵۹.۸ — تکمیل‌کننده قوس پایینی و ایستایی نشان.',
     },
   ];
 
@@ -59,7 +59,7 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
               <button
                 type="button"
                 onClick={() => setShowCircles((v) => !v)}
-                className={`px-3 py-1 rounded-full text-[11px] transition-all border ${
+                className={`px-3 py-1 rounded-full text-[11px] transition-all border cursor-pointer ${
                   showCircles
                     ? 'bg-[#E6B800]/15 border-[#E6B800]/50 text-[#7A6000]'
                     : 'bg-transparent border-[#1A1815]/10 text-[#1A1815]/50'
@@ -70,7 +70,7 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
               <button
                 type="button"
                 onClick={() => setShowClearspace((v) => !v)}
-                className={`px-3 py-1 rounded-full text-[11px] transition-all border ${
+                className={`px-3 py-1 rounded-full text-[11px] transition-all border cursor-pointer ${
                   showClearspace
                     ? 'bg-[#E6B800]/15 border-[#E6B800]/50 text-[#7A6000]'
                     : 'bg-transparent border-[#1A1815]/10 text-[#1A1815]/50'
@@ -81,7 +81,7 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
               <button
                 type="button"
                 onClick={() => setWireframeOnly((v) => !v)}
-                className={`px-3 py-1 rounded-full text-[11px] transition-all border ${
+                className={`px-3 py-1 rounded-full text-[11px] transition-all border cursor-pointer ${
                   wireframeOnly
                     ? 'bg-[#1A1815] border-[#1A1815] text-[#FAF7F2]'
                     : 'bg-transparent border-[#1A1815]/10 text-[#1A1815]/60'
@@ -95,31 +95,31 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
           {/* Precision SVG Diagram */}
           <div className="relative z-10 flex items-center justify-center py-2">
             <svg
-              viewBox="-40 -10 280 295"
+              viewBox="-35 -8 270 284"
               className="w-full max-w-[440px] h-auto select-none"
               role="img"
               aria-label="MAHIM Circular Construction Grid"
             >
-              {/* Clearspace bounding box (1x margin) */}
+              {/* Clearspace bounding box (1x margin around exact logo bounds x:41..159, y:32..228) */}
               {showClearspace && (
                 <g className="transition-opacity duration-500">
                   {/* Outer safe zone */}
                   <rect
-                    x="10"
-                    y="10"
-                    width="180"
-                    height="250"
+                    x="15"
+                    y="6"
+                    width="170"
+                    height="248"
                     fill="none"
-                    stroke="rgba(184, 145, 0, 0.35)"
+                    stroke="rgba(184, 145, 0, 0.38)"
                     strokeWidth="0.75"
                     strokeDasharray="3 3"
                   />
                   {/* Inner logo bounding box */}
                   <rect
-                    x="34"
-                    y="40"
-                    width="132"
-                    height="190"
+                    x="41"
+                    y="32"
+                    width="118"
+                    height="196"
                     fill="none"
                     stroke="rgba(26, 24, 21, 0.16)"
                     strokeWidth="0.65"
@@ -127,18 +127,18 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
                   {/* Center vertical & horizontal axes */}
                   <line
                     x1="100"
-                    y1="4"
+                    y1="0"
                     x2="100"
-                    y2="266"
+                    y2="262"
                     stroke="rgba(26, 24, 21, 0.12)"
                     strokeWidth="0.6"
                     strokeDasharray="2 4"
                   />
                   <line
                     x1="4"
-                    y1="135"
+                    y1="130"
                     x2="196"
-                    y2="135"
+                    y2="130"
                     stroke="rgba(26, 24, 21, 0.12)"
                     strokeWidth="0.6"
                     strokeDasharray="2 4"
@@ -146,7 +146,7 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
                   {/* x-unit labels */}
                   <text
                     x="100"
-                    y="28"
+                    y="22"
                     textAnchor="middle"
                     fill="#9C8446"
                     fontSize="8.5"
@@ -157,7 +157,7 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
                   </text>
                   <text
                     x="100"
-                    y="251"
+                    y="244"
                     textAnchor="middle"
                     fill="#9C8446"
                     fontSize="8.5"
@@ -167,8 +167,8 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
                     1x
                   </text>
                   <text
-                    x="22"
-                    y="138"
+                    x="28"
+                    y="133"
                     textAnchor="middle"
                     fill="#9C8446"
                     fontSize="8.5"
@@ -177,8 +177,8 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
                     1x
                   </text>
                   <text
-                    x="178"
-                    y="138"
+                    x="172"
+                    y="133"
                     textAnchor="middle"
                     fill="#9C8446"
                     fontSize="8.5"
@@ -189,7 +189,7 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
                 </g>
               )}
 
-              {/* 6 Construction Circles */}
+              {/* 6 Exact Construction Circles */}
               {showCircles &&
                 MAHIM_CIRCLES.map((c) => {
                   const isHighlighted =
@@ -220,7 +220,6 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
                         strokeWidth={isFocused ? 1.15 : 0.7}
                         strokeDasharray={c.role === 'inner' ? '3.5 3' : undefined}
                       />
-                      {/* Center crosshair */}
                       <circle
                         cx={c.cx}
                         cy={c.cy}
@@ -229,29 +228,29 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
                       />
                       {isFocused && (
                         <text
-                          x={c.cx + (c.role === 'outer' ? -14 : 8)}
+                          x={c.cx + (c.role === 'outer' ? -18 : 8)}
                           y={c.cy + (c.role === 'outer' ? -6 : 11)}
                           fill={c.role === 'outer' ? '#9A7800' : '#1A1815'}
                           fontSize="7.5"
                           fontFamily="DM Sans, sans-serif"
                         >
-                          {c.id} · R{c.r}
+                          {c.id} · R{c.r.toFixed(1)}
                         </text>
                       )}
                     </g>
                   );
                 })}
 
-              {/* The 3 Golden Crescents */}
+              {/* The 3 Exact Golden Crescents */}
               {MAHIM_CRESCENT_PATHS.map((d, idx) => {
                 const isDimmed = activeCrescent !== null && activeCrescent !== idx;
                 return (
                   <path
                     key={idx}
                     d={d}
-                    fill={wireframeOnly ? 'rgba(230, 184, 0, 0.1)' : '#E6B800'}
+                    fill={wireframeOnly ? 'rgba(230, 184, 0, 0.12)' : '#E6B800'}
                     stroke="#B89100"
-                    strokeWidth={wireframeOnly ? 1.25 : 0.4}
+                    strokeWidth={wireframeOnly ? 1.25 : 0.35}
                     onMouseEnter={() => setActiveCrescent(idx)}
                     onMouseLeave={() => setActiveCrescent(null)}
                     className="cursor-pointer transition-all duration-300"
@@ -292,7 +291,7 @@ export const LogoConstructionGrid: React.FC<LogoConstructionGridProps> = ({ lang
                 onClick={() =>
                   setActiveCrescent((prev) => (prev === item.index ? null : item.index))
                 }
-                className={`w-full text-start rounded-2xl p-5 border transition-all duration-300 ${
+                className={`w-full text-start rounded-2xl p-5 border transition-all duration-300 cursor-pointer ${
                   active
                     ? 'bg-white border-[#E6B800]/60 shadow-[0_14px_40px_-18px_rgba(230,184,0,0.35)]'
                     : 'bg-white/50 border-[#1A1815]/8 hover:bg-white/80'
