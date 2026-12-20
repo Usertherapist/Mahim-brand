@@ -320,8 +320,8 @@ export function App() {
                   }`}
                 >
                   {lang === 'fa'
-                    ? 'هویت بصری ماهِم (MAHIM / MAHIMSHOP) بر پایه تلاقی شاعرانه سه المان شکل گرفته است: هلال ماه، آرامش چهره زنانه و سیالیت چین‌خوردگی شال. این برندبوک، روایت‌گر دوگانگی درخشان ساعت طلایی و وقار شب است.'
-                    : 'MAHIM (MAHIMSHOP) is a poetic convergence of three timeless forms: the waxing crescent moon, serene feminine grace, and the fluid drape of silk. This digital lookbook & identity system celebrates the luminous duality of Golden Hour and midnight stillness.'}
+                    ? 'هویت بصری ماهِم (MAHIM) بر پایه تلاقی شاعرانه سه المان شکل گرفته است: هلال ماه، آرامش چهره زنانه و سیالیت چین‌خوردگی شال. این برندبوک، روایت‌گر دوگانگی درخشان ساعت طلایی و وقار شب است.'
+                    : 'MAHIM is a poetic convergence of three timeless forms: the waxing crescent moon, serene feminine grace, and the fluid drape of silk. This digital lookbook & identity system celebrates the luminous duality of Golden Hour and midnight stillness.'}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -814,13 +814,13 @@ export function App() {
                   </div>
                   <div className="space-y-2.5">
                     <span className="font-sans-latin text-[10px] uppercase tracking-[0.26em] text-[#E6B800]/75">
-                      RETAIL / DIGITAL EXTENSION
+                      MONOCHROME / LIGHT SURFACE
                     </span>
                     <div className="pt-1">
                       <MahimWordmark
-                        className="h-6 sm:h-8 max-w-full"
-                        color="#E6B800"
-                        variant="mahimshop"
+                        className="h-7 sm:h-8 max-w-full"
+                        color="#F8F5EE"
+                        variant="mahim"
                       />
                     </div>
                   </div>
@@ -1198,7 +1198,7 @@ export function App() {
         </section>
 
         {/* ============================================================
-            07 · DIGITAL APPLICATIONS (SQUIRCLE & CIRCLE · MAHIMSHOP)
+            07 · DIGITAL APPLICATIONS (SQUIRCLE & CIRCLE · MAHIM)
             ============================================================ */}
         <section id="digital" className="py-28 sm:py-40 px-5 sm:px-10">
           <div className="mx-auto max-w-[1320px] space-y-16">
@@ -1214,7 +1214,7 @@ export function App() {
                   isDark ? 'text-[#E6B800]' : 'text-[#A68938]'
                 }`}
               >
-                06 · DIGITAL APPLICATIONS · MAHIMSHOP
+                06 · DIGITAL APPLICATIONS · MAHIM
               </span>
               <h2
                 className={`font-editorial text-4xl sm:text-5xl font-light ${
@@ -1231,8 +1231,8 @@ export function App() {
                 }`}
               >
                 {lang === 'fa'
-                  ? 'نشان نهایی ماهیم در دو قالب استاندارد Squircle و Circle با پس‌زمینه سفید خالص و لوگوتایپ رسمی MAHIMSHOP در زیر فریم.'
-                  : 'The final MAHIM mark housed in pure white Squircle and Circle containers, paired with the official rounded MAHIMSHOP wordmark beneath.'}
+                  ? 'نشان نهایی ماهیم در دو قالب استاندارد Squircle و Circle با پس‌زمینه سفید خالص و لوگوتایپ رسمی MAHIM در زیر فریم.'
+                  : 'The final MAHIM mark housed in pure white Squircle and Circle containers, paired with the official rounded MAHIM wordmark beneath.'}
               </p>
             </motion.div>
 
@@ -1245,7 +1245,7 @@ export function App() {
                     <MahimMark className="w-24 h-32 sm:w-28 sm:h-36" color="#E6B800" />
                   </div>
                   <div className="flex flex-col items-center gap-2.5">
-                    <MahimWordmark className="h-4 sm:h-5" color="#E6B800" variant="mahimshop" />
+                    <MahimWordmark className="h-4 sm:h-5" color="#E6B800" variant="mahim" />
                     <span className="font-sans-latin text-[10px] uppercase tracking-[0.26em] text-white/45">
                       SQUIRCLE · APP ICON
                     </span>
@@ -1258,7 +1258,7 @@ export function App() {
                     <MahimMark className="w-24 h-32 sm:w-28 sm:h-36" color="#E6B800" />
                   </div>
                   <div className="flex flex-col items-center gap-2.5">
-                    <MahimWordmark className="h-4 sm:h-5" color="#E6B800" variant="mahimshop" />
+                    <MahimWordmark className="h-4 sm:h-5" color="#E6B800" variant="mahim" />
                     <span className="font-sans-latin text-[10px] uppercase tracking-[0.26em] text-white/45">
                       CIRCLE · SOCIAL AVATAR
                     </span>
@@ -1283,7 +1283,7 @@ export function App() {
               <MahimWordmark
                 className="h-4"
                 color={isDark ? '#F8F5EE' : '#1A1815'}
-                variant="mahimshop"
+                variant="mahim"
               />
               <p
                 className={`font-editorial italic text-sm ${
