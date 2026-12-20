@@ -40,23 +40,23 @@ const fadeUp = {
 };
 
 function getInitialLang(): Lang {
-  if (typeof window === 'undefined') return 'fa';
+  if (typeof window === 'undefined') return 'en';
   const params = new URLSearchParams(window.location.search);
   const urlLang = params.get('lang');
   if (urlLang === 'en' || urlLang === 'fa') return urlLang;
-  const saved = window.localStorage.getItem('mahim-lang');
+  const saved = window.localStorage.getItem('mahim-lang-v2');
   if (saved === 'en' || saved === 'fa') return saved;
-  return 'fa';
+  return 'en';
 }
 
 function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   const params = new URLSearchParams(window.location.search);
   const urlTheme = params.get('theme');
   if (urlTheme === 'dark' || urlTheme === 'light') return urlTheme;
-  const saved = window.localStorage.getItem('mahim-theme');
+  const saved = window.localStorage.getItem('mahim-theme-v2');
   if (saved === 'dark' || saved === 'light') return saved;
-  return 'light';
+  return 'dark';
 }
 
 export function App() {
@@ -76,13 +76,13 @@ export function App() {
       lang === 'fa'
         ? 'ماهِم (MAHIM) — کتابچه برند و هویت بصری فشن'
         : 'MAHIM — Digital Fashion & Identity Brand Book';
-    window.localStorage.setItem('mahim-lang', lang);
+    window.localStorage.setItem('mahim-lang-v2', lang);
   }, [lang]);
 
   useEffect(() => {
     document.documentElement.style.backgroundColor = isDark ? '#080705' : '#FAF7F2';
     document.body.style.backgroundColor = isDark ? '#080705' : '#FAF7F2';
-    window.localStorage.setItem('mahim-theme', theme);
+    window.localStorage.setItem('mahim-theme-v2', theme);
   }, [isDark, theme]);
 
   useEffect(() => {
@@ -895,7 +895,7 @@ export function App() {
                       }`}
                     >
                       <span>Body & Interface</span>
-                      <span>DM Sans · Vazirmatn</span>
+                      <span>DM Sans · Yekan Bakh</span>
                     </div>
                     <p
                       className={`text-base sm:text-lg font-light leading-relaxed ${

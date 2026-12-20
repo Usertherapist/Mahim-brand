@@ -1,5 +1,62 @@
 @import "tailwindcss";
 
+/* Yekan Bakh FaNum Webfont Family */
+@font-face {
+  font-family: 'Yekan Bakh';
+  src: url('/fonts/yekan-bakh/YekanBakhFaNum-Thin.woff2') format('woff2');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Yekan Bakh';
+  src: url('/fonts/yekan-bakh/YekanBakhFaNum-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Yekan Bakh';
+  src: url('/fonts/yekan-bakh/YekanBakhFaNum-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Yekan Bakh';
+  src: url('/fonts/yekan-bakh/YekanBakhFaNum-SemiBold.woff2') format('woff2');
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Yekan Bakh';
+  src: url('/fonts/yekan-bakh/YekanBakhFaNum-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Yekan Bakh';
+  src: url('/fonts/yekan-bakh/YekanBakhFaNum-ExtraBold.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Yekan Bakh';
+  src: url('/fonts/yekan-bakh/YekanBakhFaNum-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     --mahim-gold: #E6B800;
@@ -14,27 +71,35 @@
 
   html {
     scroll-behavior: smooth;
-    background-color: #FAF7F2;
-    color: #1A1815;
+    background-color: #080705;
+    color: #F8F5EE;
   }
 
   body {
-    font-family: 'Vazirmatn', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'DM Sans', 'Yekan Bakh', -apple-system, BlinkMacSystemFont, sans-serif;
     overflow-x: hidden;
-    background-color: #FAF7F2;
+    background-color: #080705;
+  }
+
+  html[lang="fa"] body {
+    font-family: 'Yekan Bakh', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 }
 
 .font-editorial {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Yekan Bakh', Georgia, serif;
+}
+
+html[lang="fa"] .font-editorial {
+  font-family: 'Yekan Bakh', 'Cormorant Garamond', Georgia, serif;
 }
 
 .font-sans-latin {
-  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'DM Sans', 'Yekan Bakh', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .font-persian {
-  font-family: 'Vazirmatn', sans-serif;
+  font-family: 'Yekan Bakh', sans-serif;
 }
 
 /* Progressive blur golden-hour light washes */
@@ -74,7 +139,7 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #FAF7F2;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
