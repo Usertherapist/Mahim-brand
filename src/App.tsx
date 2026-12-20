@@ -6,7 +6,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  Moon,
   Sparkles,
+  Sun,
   X,
 } from 'lucide-react';
 import { GoldenHourAtmosphere } from './components/GoldenHourAtmosphere';
@@ -26,6 +28,8 @@ import {
   type LookbookItem,
 } from './data/brandData';
 
+type Theme = 'light' | 'dark';
+
 const fadeUp = {
   hidden: { opacity: 0, y: 26 },
   visible: {
@@ -35,17 +39,51 @@ const fadeUp = {
   },
 };
 
+function getInitialLang(): Lang {
+  if (typeof window === 'undefined') return 'fa';
+  const params = new URLSearchParams(window.location.search);
+  const urlLang = params.get('lang');
+  if (urlLang === 'en' || urlLang === 'fa') return urlLang;
+  const saved = window.localStorage.getItem('mahim-lang');
+  if (saved === 'en' || saved === 'fa') return saved;
+  return 'fa';
+}
+
+function getInitialTheme(): Theme {
+  if (typeof window === 'undefined') return 'light';
+  const params = new URLSearchParams(window.location.search);
+  const urlTheme = params.get('theme');
+  if (urlTheme === 'dark' || urlTheme === 'light') return urlTheme;
+  const saved = window.localStorage.getItem('mahim-theme');
+  if (saved === 'dark' || saved === 'light') return saved;
+  return 'light';
+}
+
 export function App() {
-  const [lang, setLang] = useState<Lang>('fa');
+  const [lang, setLang] = useState<Lang>(getInitialLang);
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
   const [activeCollection, setActiveCollection] = useState<CollectionKey>('all');
   const [macroIndex, setMacroIndex] = useState(0);
   const [lightboxItem, setLightboxItem] = useState<LookbookItem | null>(null);
 
+  const isDark = theme === 'dark';
+
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+    document.title =
+      lang === 'fa'
+        ? 'ماهِم (MAHIM) — کتابچه برند و هویت بصری فشن'
+        : 'MAHIM — Digital Fashion & Identity Brand Book';
+    window.localStorage.setItem('mahim-lang', lang);
   }, [lang]);
+
+  useEffect(() => {
+    document.documentElement.style.backgroundColor = isDark ? '#080705' : '#FAF7F2';
+    document.body.style.backgroundColor = isDark ? '#080705' : '#FAF7F2';
+    window.localStorage.setItem('mahim-theme', theme);
+  }, [isDark, theme]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -78,17 +116,31 @@ export function App() {
   ];
 
   return (
-    <div className="relative min-h-screen bg-[#FAF7F2] text-[#1A1815] selection:bg-[#E6B800]/25">
-      {/* Interactive Golden Hour Light Rays & Floating Dust Motes */}
-      <GoldenHourAtmosphere />
+    <div
+      className={`relative min-h-screen transition-colors duration-700 selection:bg-[#E6B800]/25 ${
+        isDark ? 'bg-[#080705] text-[#F8F5EE]' : 'bg-[#FAF7F2] text-[#1A1815]'
+      }`}
+    >
+      {/* Interactive Golden Hour / Nocturnal Gold Light Rays & Floating Dust Motes */}
+      <GoldenHourAtmosphere theme={theme} />
 
       {/* Minimal Floating Editorial Navigation */}
       <header className="fixed top-0 inset-x-0 z-40 transition-all">
-        <div className="mx-auto max-w-[1360px] px-5 sm:px-10 pt-5">
-          <div className="flex items-center justify-between rounded-full border border-[#E6B800]/18 bg-[#FAF7F2]/75 backdrop-blur-xl px-5 sm:px-7 py-3 shadow-[0_10px_40px_-24px_rgba(160,126,18,0.28)]">
-            <a href="#top" className="flex items-center gap-3 group">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-10 pt-4 sm:pt-5">
+          <div
+            className={`flex items-center justify-between rounded-full border backdrop-blur-xl px-4 sm:px-7 py-2.5 sm:py-3 transition-colors duration-500 ${
+              isDark
+                ? 'border-[#E6B800]/22 bg-[#12100C]/78 shadow-[0_14px_45px_-22px_rgba(230,184,0,0.28)]'
+                : 'border-[#E6B800]/18 bg-[#FAF7F2]/78 shadow-[0_10px_40px_-24px_rgba(160,126,18,0.28)]'
+            }`}
+          >
+            <a href="#top" className="flex items-center gap-2.5 sm:gap-3 group">
               <MahimMark className="w-6 h-8 transition-transform duration-500 group-hover:scale-105" />
-              <MahimWordmark className="h-3.5 sm:h-4" color="#1A1815" variant="mahim" />
+              <MahimWordmark
+                className="h-3.5 sm:h-4"
+                color={isDark ? '#F8F5EE' : '#1A1815'}
+                variant="mahim"
+              />
             </a>
 
             <nav className="hidden lg:flex items-center gap-8">
@@ -96,24 +148,83 @@ export function App() {
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  className="text-xs font-light tracking-wide text-[#5A5245] hover:text-[#B89100] transition-colors"
+                  className={`text-xs font-light tracking-wide transition-colors ${
+                    isDark
+                      ? 'text-[#C2B9A8] hover:text-[#E6B800]'
+                      : 'text-[#5A5245] hover:text-[#B89100]'
+                  }`}
                 >
                   {lang === 'fa' ? item.fa : item.en}
                 </a>
               ))}
             </nav>
 
-            <div className="flex items-center gap-3">
-              <span className="hidden sm:inline-block font-sans-latin text-[10px] uppercase tracking-[0.26em] text-[#9A875C]">
-                BRAND BOOK · 2026
-              </span>
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              {/* Segmented Language Switcher (FA / EN) */}
+              <div
+                className={`inline-flex items-center rounded-full border p-0.5 transition-colors ${
+                  isDark
+                    ? 'border-[#E6B800]/25 bg-white/5'
+                    : 'border-[#E6B800]/30 bg-white/75'
+                }`}
+                role="group"
+                aria-label="Language switcher"
+              >
+                <button
+                  type="button"
+                  onClick={() => setLang('fa')}
+                  className={`px-2.5 py-1 rounded-full text-[11px] transition-all cursor-pointer ${
+                    lang === 'fa'
+                      ? 'bg-[#E6B800] text-[#14120E] font-medium'
+                      : isDark
+                        ? 'text-[#C2B9A8] hover:text-white'
+                        : 'text-[#6E5922] hover:text-[#1A1815]'
+                  }`}
+                >
+                  فا
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang('en')}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-sans-latin tracking-wider transition-all cursor-pointer ${
+                    lang === 'en'
+                      ? 'bg-[#E6B800] text-[#14120E] font-medium'
+                      : isDark
+                        ? 'text-[#C2B9A8] hover:text-white'
+                        : 'text-[#6E5922] hover:text-[#1A1815]'
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
+
+              {/* Theme Switcher (Golden Hour Light / Midnight Dark) */}
               <button
                 type="button"
-                onClick={() => setLang((prev) => (prev === 'fa' ? 'en' : 'fa'))}
-                className="rounded-full border border-[#E6B800]/35 bg-white/80 hover:bg-[#E6B800]/15 px-3.5 py-1.5 text-[11px] font-sans-latin tracking-[0.14em] text-[#6E5922] transition-all cursor-pointer"
-                aria-label="Toggle language"
+                onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] transition-all cursor-pointer ${
+                  isDark
+                    ? 'border-[#E6B800]/35 bg-[#E6B800]/12 text-[#F5D56B] hover:bg-[#E6B800]/22'
+                    : 'border-[#E6B800]/30 bg-white/80 text-[#6E5922] hover:bg-[#E6B800]/15'
+                }`}
+                aria-label={isDark ? 'Switch to Golden Hour Light Mode' : 'Switch to Midnight Dark Mode'}
+                title={isDark ? 'Light Mode (Golden Hour)' : 'Dark Mode (Midnight Gold)'}
               >
-                {lang === 'fa' ? 'EN' : 'فارسی'}
+                {isDark ? (
+                  <>
+                    <Sun className="w-3.5 h-3.5 text-[#E6B800]" />
+                    <span className="hidden sm:inline font-sans-latin tracking-wider">
+                      {lang === 'fa' ? 'روشن' : 'Light'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="w-3.5 h-3.5 text-[#9A7800]" />
+                    <span className="hidden sm:inline font-sans-latin tracking-wider">
+                      {lang === 'fa' ? 'دارک' : 'Dark'}
+                    </span>
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -134,9 +245,19 @@ export function App() {
                 variants={fadeUp}
                 className="lg:col-span-6 space-y-8"
               >
-                <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E6B800]/30 bg-white/65 backdrop-blur-md px-4 py-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#D4A600]" />
-                  <span className="font-sans-latin text-[11px] uppercase tracking-[0.26em] text-[#8A7336]">
+                <div
+                  className={`inline-flex items-center gap-2.5 rounded-full border backdrop-blur-md px-4 py-1.5 transition-colors ${
+                    isDark
+                      ? 'border-[#E6B800]/32 bg-[#16130D]/70'
+                      : 'border-[#E6B800]/30 bg-white/65'
+                  }`}
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#E6B800]" />
+                  <span
+                    className={`font-sans-latin text-[11px] uppercase tracking-[0.26em] ${
+                      isDark ? 'text-[#E6C96A]' : 'text-[#8A7336]'
+                    }`}
+                  >
                     {lang === 'fa'
                       ? 'هویت بصری و کتابچه برند · ماهِم'
                       : 'DIGITAL FASHION & IDENTITY BRAND BOOK'}
@@ -145,31 +266,47 @@ export function App() {
 
                 <div className="space-y-4">
                   <div className="flex items-center gap-5">
-                    <MahimMark className="w-14 h-18 sm:w-16 sm:h-20 drop-shadow-[0_10px_28px_rgba(230,184,0,0.32)]" />
+                    <MahimMark className="w-14 h-18 sm:w-16 sm:h-20 drop-shadow-[0_10px_28px_rgba(230,184,0,0.38)]" />
                     <div>
                       <MahimWordmark
                         className="h-7 sm:h-9"
-                        color="#1A1815"
+                        color={isDark ? '#F8F5EE' : '#1A1815'}
                         variant="mahim"
                       />
-                      <p className="mt-2 font-editorial italic text-xl sm:text-2xl text-[#9C7E26] tracking-wide">
+                      <p
+                        className={`mt-2 font-editorial italic text-xl sm:text-2xl tracking-wide ${
+                          isDark ? 'text-[#E6B800]' : 'text-[#9C7E26]'
+                        }`}
+                      >
                         Grace in Every Crescent.
                       </p>
                     </div>
                   </div>
 
-                  <h1 className="pt-4 font-editorial text-4xl sm:text-6xl lg:text-[64px] font-light leading-[1.15] text-[#1A1815]">
+                  <h1
+                    className={`pt-4 font-editorial text-4xl sm:text-6xl lg:text-[64px] font-light leading-[1.15] ${
+                      isDark ? 'text-[#FAF7F2]' : 'text-[#1A1815]'
+                    }`}
+                  >
                     {lang === 'fa' ? (
                       <>
                         وقار در هر هلال؛
-                        <span className="block text-[#8C7434] mt-2">
+                        <span
+                          className={`block mt-2 ${
+                            isDark ? 'text-[#E6C55A]' : 'text-[#8C7434]'
+                          }`}
+                        >
                           تلاقی نور، ابریشم و سکوت
                         </span>
                       </>
                     ) : (
                       <>
                         Luminous Elegance,
-                        <span className="block italic text-[#8C7434] mt-1">
+                        <span
+                          className={`block italic mt-1 ${
+                            isDark ? 'text-[#E6C55A]' : 'text-[#8C7434]'
+                          }`}
+                        >
                           Woven in Golden Light
                         </span>
                       </>
@@ -177,30 +314,50 @@ export function App() {
                   </h1>
                 </div>
 
-                <p className="max-w-xl text-sm sm:text-base leading-[2] text-[#5B5245] font-light">
+                <p
+                  className={`max-w-xl text-sm sm:text-base leading-[2] font-light ${
+                    isDark ? 'text-[#BEB6A6]' : 'text-[#5B5245]'
+                  }`}
+                >
                   {lang === 'fa'
                     ? 'هویت بصری ماهِم (MAHIM / MAHIMSHOP) بر پایه تلاقی شاعرانه سه المان شکل گرفته است: هلال ماه، آرامش چهره زنانه و سیالیت چین‌خوردگی شال. این برندبوک، روایت‌گر دوگانگی درخشان ساعت طلایی و وقار شب است.'
                     : 'MAHIM (MAHIMSHOP) is a poetic convergence of three timeless forms: the waxing crescent moon, serene feminine grace, and the fluid drape of silk. This digital lookbook & identity system celebrates the luminous duality of Golden Hour and midnight stillness.'}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-5 pt-2">
+                <div className="flex flex-wrap items-center gap-4 pt-2">
                   <a
                     href="#lookbook"
-                    className="group inline-flex items-center gap-3 rounded-full bg-[#1A1815] text-[#FAF7F2] px-7 py-3.5 text-xs tracking-wider hover:bg-[#2F2A22] transition-all shadow-[0_16px_40px_-16px_rgba(26,24,21,0.45)]"
+                    className={`group inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-xs tracking-wider transition-all ${
+                      isDark
+                        ? 'bg-[#E6B800] text-[#14120E] font-medium hover:bg-[#F2C929] shadow-[0_16px_40px_-14px_rgba(230,184,0,0.45)]'
+                        : 'bg-[#1A1815] text-[#FAF7F2] hover:bg-[#2F2A22] shadow-[0_16px_40px_-16px_rgba(26,24,21,0.45)]'
+                    }`}
                   >
                     <span>{lang === 'fa' ? 'مشاهده لوک‌بوک کالکشن‌ها' : 'Explore The Lookbook'}</span>
-                    <ArrowDown className="w-3.5 h-3.5 text-[#E6B800] transition-transform group-hover:translate-y-0.5" />
+                    <ArrowDown
+                      className={`w-3.5 h-3.5 transition-transform group-hover:translate-y-0.5 ${
+                        isDark ? 'text-[#14120E]' : 'text-[#E6B800]'
+                      }`}
+                    />
                   </a>
                   <a
                     href="#geometry"
-                    className="inline-flex items-center gap-2 rounded-full border border-[#1A1815]/15 bg-white/60 backdrop-blur-sm px-6 py-3.5 text-xs text-[#4A4237] hover:border-[#E6B800]/60 hover:text-[#1A1815] transition-all"
+                    className={`inline-flex items-center gap-2 rounded-full border backdrop-blur-sm px-6 py-3.5 text-xs transition-all ${
+                      isDark
+                        ? 'border-white/15 bg-white/5 text-[#E4DDD0] hover:border-[#E6B800]/65 hover:text-white'
+                        : 'border-[#1A1815]/15 bg-white/60 text-[#4A4237] hover:border-[#E6B800]/60 hover:text-[#1A1815]'
+                    }`}
                   >
                     {lang === 'fa' ? 'گرید هندسی لوگو' : 'Logo Construction Grid'}
                   </a>
                 </div>
 
                 {/* Subtle interactive hint for the golden dust motes */}
-                <p className="text-[11px] text-[#9A8B70] font-light pt-2">
+                <p
+                  className={`text-[11px] font-light pt-2 ${
+                    isDark ? 'text-[#9E937B]' : 'text-[#9A8B70]'
+                  }`}
+                >
                   {lang === 'fa'
                     ? '✦ ماوس را در فضا حرکت دهید تا ذرات معلق نور گلدن‌تایم همراه با حرکت شما جابه‌جا شوند.'
                     : '✦ Glide your cursor gently across the canvas to part the floating golden-hour motes.'}
@@ -214,30 +371,54 @@ export function App() {
                 transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
                 className="lg:col-span-6 relative"
               >
-                {/* Soft golden backlit halo */}
                 <div
                   className="pointer-events-none absolute -inset-8 rounded-[3rem] blur-3xl opacity-50"
                   style={{
-                    background:
-                      'radial-gradient(circle at 60% 35%, rgba(230,184,0,0.28), rgba(250,247,242,0) 70%)',
+                    background: isDark
+                      ? 'radial-gradient(circle at 60% 35%, rgba(230,184,0,0.24), rgba(8,7,5,0) 70%)'
+                      : 'radial-gradient(circle at 60% 35%, rgba(230,184,0,0.28), rgba(250,247,242,0) 70%)',
                   }}
                 />
-                <div className="relative rounded-[2.2rem] overflow-hidden border border-white/80 shadow-[0_32px_90px_-34px_rgba(120,96,24,0.32)] bg-[#F3EDE0]">
+                <div
+                  className={`relative rounded-[2.2rem] overflow-hidden border transition-colors ${
+                    isDark
+                      ? 'border-[#E6B800]/22 shadow-[0_32px_90px_-34px_rgba(230,184,0,0.25)] bg-[#14120E]'
+                      : 'border-white/80 shadow-[0_32px_90px_-34px_rgba(120,96,24,0.32)] bg-[#F3EDE0]'
+                  }`}
+                >
                   <img
-                    src="/images/hero-coastal-satin.jpg"
+                    src={isDark ? '/images/satin-dark-linear.jpg' : '/images/hero-coastal-satin.jpg'}
                     alt="MAHIM Silk & Satin Signature Editorial"
-                    className="w-full h-[460px] sm:h-[580px] object-cover object-center transition-transform duration-1000 hover:scale-[1.03]"
+                    className="w-full h-[460px] sm:h-[580px] object-cover object-center transition-all duration-1000 hover:scale-[1.03]"
                   />
                   {/* Delicate editorial glass caption */}
-                  <div className="absolute bottom-5 inset-x-5 rounded-2xl bg-[#FAF7F2]/82 backdrop-blur-md border border-white/70 px-5 py-4 flex items-center justify-between gap-4">
+                  <div
+                    className={`absolute bottom-5 inset-x-5 rounded-2xl backdrop-blur-md border px-5 py-4 flex items-center justify-between gap-4 transition-colors ${
+                      isDark
+                        ? 'bg-[#0C0B09]/78 border-[#E6B800]/25'
+                        : 'bg-[#FAF7F2]/82 border-white/70'
+                    }`}
+                  >
                     <div>
-                      <p className="font-sans-latin text-[10px] uppercase tracking-[0.24em] text-[#9A7E2B]">
-                        SILK & SATIN SIGNATURE
+                      <p
+                        className={`font-sans-latin text-[10px] uppercase tracking-[0.24em] ${
+                          isDark ? 'text-[#E6B800]' : 'text-[#9A7E2B]'
+                        }`}
+                      >
+                        {isDark ? 'NOCTURNAL SATIN SIGNATURE' : 'SILK & SATIN SIGNATURE'}
                       </p>
-                      <p className="text-xs sm:text-sm text-[#1A1815] font-light mt-0.5">
-                        {lang === 'fa'
-                          ? 'کالکشن امضای ساتن ابریشمی — پترن انتزاعی ماهیم'
-                          : 'Pearl Cream Silk Satin · Oversized Crescent Print'}
+                      <p
+                        className={`text-xs sm:text-sm font-light mt-0.5 ${
+                          isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                        }`}
+                      >
+                        {isDark
+                          ? lang === 'fa'
+                            ? 'کالکشن ساتن دارک — خطوط مینیمال طلایی و نشان ظریف'
+                            : 'Charcoal Silk Satin · Golden Linear Crescent Outlines'
+                          : lang === 'fa'
+                            ? 'کالکشن امضای ساتن ابریشمی — پترن انتزاعی ماهیم'
+                            : 'Pearl Cream Silk Satin · Oversized Crescent Print'}
                       </p>
                     </div>
                     <MahimMark className="w-7 h-9 shrink-0" />
@@ -253,9 +434,10 @@ export function App() {
             ============================================================ */}
         <section
           id="philosophy"
-          className="relative py-28 sm:py-36 px-5 sm:px-10 bg-[#000000] text-[#F8F5EE] overflow-hidden"
+          className={`relative py-28 sm:py-36 px-5 sm:px-10 bg-[#000000] text-[#F8F5EE] overflow-hidden ${
+            isDark ? 'border-y border-[#E6B800]/15' : ''
+          }`}
         >
-          {/* Subtle golden nebula glow on dark canvas */}
           <div
             className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-full blur-[140px] opacity-25"
             style={{
@@ -344,7 +526,7 @@ export function App() {
               viewport={{ once: true, margin: '-80px' }}
               variants={fadeUp}
             >
-              <LogoConstructionGrid lang={lang} />
+              <LogoConstructionGrid lang={lang} theme={theme} />
             </motion.div>
 
             {/* Product Branding Rules — Subtle Luxury */}
@@ -356,15 +538,27 @@ export function App() {
               className="space-y-12"
             >
               <div className="max-w-2xl space-y-3">
-                <span className="font-sans-latin text-[11px] uppercase tracking-[0.28em] text-[#A68938]">
+                <span
+                  className={`font-sans-latin text-[11px] uppercase tracking-[0.28em] ${
+                    isDark ? 'text-[#E6B800]' : 'text-[#A68938]'
+                  }`}
+                >
                   02 · SUBTLE LUXURY · PRODUCT PLACEMENT
                 </span>
-                <h2 className="font-editorial text-4xl sm:text-5xl font-light text-[#1A1815]">
+                <h2
+                  className={`font-editorial text-4xl sm:text-5xl font-light ${
+                    isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                  }`}
+                >
                   {lang === 'fa'
                     ? 'اصل ظرافت در اجرای نشان روی محصول'
                     : 'The Principle of Subtle Luxury'}
                 </h2>
-                <p className="text-sm sm:text-base text-[#5E5548] font-light leading-relaxed">
+                <p
+                  className={`text-sm sm:text-base font-light leading-relaxed ${
+                    isDark ? 'text-[#B5AD9E]' : 'text-[#5E5548]'
+                  }`}
+                >
                   {lang === 'fa'
                     ? 'نشان ماهیم روی محصولات باید کوچک، باوقار و دقیق باشد تا هرگز حس تبلیغاتی یا شلوغ ایجاد نکند.'
                     : 'On every garment, the MAHIM signature remains understated, delicate, and harmonious with the natural drape of the textile.'}
@@ -373,7 +567,13 @@ export function App() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
                 {/* Rule 1: Silk & Satin */}
-                <div className="group rounded-[2rem] overflow-hidden border border-[#E6B800]/18 bg-white/75 backdrop-blur-md shadow-[0_24px_70px_-36px_rgba(120,96,24,0.2)]">
+                <div
+                  className={`group rounded-[2rem] overflow-hidden border backdrop-blur-md transition-colors ${
+                    isDark
+                      ? 'border-[#E6B800]/20 bg-[#12100C]/80 shadow-[0_24px_70px_-36px_rgba(230,184,0,0.2)]'
+                      : 'border-[#E6B800]/18 bg-white/75 shadow-[0_24px_70px_-36px_rgba(120,96,24,0.2)]'
+                  }`}
+                >
                   <div className="overflow-hidden aspect-[16/10]">
                     <img
                       src="/images/satin-drape-corner.jpg"
@@ -382,15 +582,27 @@ export function App() {
                     />
                   </div>
                   <div className="p-8 space-y-3">
-                    <span className="font-sans-latin text-[10px] uppercase tracking-[0.26em] text-[#A68938]">
+                    <span
+                      className={`font-sans-latin text-[10px] uppercase tracking-[0.26em] ${
+                        isDark ? 'text-[#E6B800]' : 'text-[#A68938]'
+                      }`}
+                    >
                       SILK & SATIN SCARVES
                     </span>
-                    <h3 className="font-editorial text-2xl sm:text-3xl font-light text-[#1A1815]">
+                    <h3
+                      className={`font-editorial text-2xl sm:text-3xl font-light ${
+                        isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                      }`}
+                    >
                       {lang === 'fa'
                         ? 'گلدوزی طلایی در گوشه مثلثی'
                         : 'Triangular Corner Metallic Embroidery'}
                     </h3>
-                    <p className="text-xs sm:text-sm leading-relaxed text-[#62594C] font-light">
+                    <p
+                      className={`text-xs sm:text-sm leading-relaxed font-light ${
+                        isDark ? 'text-[#AFA798]' : 'text-[#62594C]'
+                      }`}
+                    >
                       {lang === 'fa'
                         ? 'روی روسری‌های ساتن و ابریشم، گلدوزی متالیک طلایی (نشان تنها یا همراه با لوگوتایپ کوچک MAHIM) در گوشه مثلثی کار با حفظ دفرمگی طبیعی پارچه اجرا می‌شود.'
                         : 'Executed in fine metallic gold thread at the triangular corner hem — preserving the natural fluid drape. On dark satin portraits, the solo emblem is preferred.'}
@@ -399,7 +611,13 @@ export function App() {
                 </div>
 
                 {/* Rule 2: Artisanal Knitwear */}
-                <div className="group rounded-[2rem] overflow-hidden border border-[#E6B800]/18 bg-white/75 backdrop-blur-md shadow-[0_24px_70px_-36px_rgba(120,96,24,0.2)]">
+                <div
+                  className={`group rounded-[2rem] overflow-hidden border backdrop-blur-md transition-colors ${
+                    isDark
+                      ? 'border-[#E6B800]/20 bg-[#12100C]/80 shadow-[0_24px_70px_-36px_rgba(230,184,0,0.2)]'
+                      : 'border-[#E6B800]/18 bg-white/75 shadow-[0_24px_70px_-36px_rgba(120,96,24,0.2)]'
+                  }`}
+                >
                   <div className="overflow-hidden aspect-[16/10]">
                     <img
                       src="/images/knitwear-beret-travertine.jpg"
@@ -408,15 +626,27 @@ export function App() {
                     />
                   </div>
                   <div className="p-8 space-y-3">
-                    <span className="font-sans-latin text-[10px] uppercase tracking-[0.26em] text-[#A68938]">
+                    <span
+                      className={`font-sans-latin text-[10px] uppercase tracking-[0.26em] ${
+                        isDark ? 'text-[#E6B800]' : 'text-[#A68938]'
+                      }`}
+                    >
                       ARTISANAL KNITWEAR
                     </span>
-                    <h3 className="font-editorial text-2xl sm:text-3xl font-light text-[#1A1815]">
+                    <h3
+                      className={`font-editorial text-2xl sm:text-3xl font-light ${
+                        isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                      }`}
+                    >
                       {lang === 'fa'
                         ? 'لیبل پارچه‌ای دوخته‌شده (۳۰٪ ظریف‌تر)'
                         : 'Petite Cream Woven Patch Label'}
                     </h3>
-                    <p className="text-xs sm:text-sm leading-relaxed text-[#62594C] font-light">
+                    <p
+                      className={`text-xs sm:text-sm leading-relaxed font-light ${
+                        isDark ? 'text-[#AFA798]' : 'text-[#62594C]'
+                      }`}
+                    >
                       {lang === 'fa'
                         ? 'روی شال‌گردن، کلاه فرانسوی (Beret) و کلاه بافتنی، لیبل پارچه‌ای سفید/کرمی با نشان و تایپ طلایی در لبه کار دوخته می‌شود؛ حدود ۳۰٪ کوچک‌تر از ابعاد استاندارد برای حفظ لطافت بافت.'
                         : 'Sewn cleanly along the ribbed edge of scarves and French berets in warm cream cotton with gold woven emblem — scaled 30% smaller than standard labels.'}
@@ -446,16 +676,28 @@ export function App() {
             >
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div className="max-w-xl space-y-3">
-                  <span className="font-sans-latin text-[11px] uppercase tracking-[0.28em] text-[#A68938]">
+                  <span
+                    className={`font-sans-latin text-[11px] uppercase tracking-[0.28em] ${
+                      isDark ? 'text-[#E6B800]' : 'text-[#A68938]'
+                    }`}
+                  >
                     03 · COLOR SYSTEM · NIGHT & GOLDEN HOUR
                   </span>
-                  <h2 className="font-editorial text-4xl sm:text-5xl font-light text-[#1A1815]">
+                  <h2
+                    className={`font-editorial text-4xl sm:text-5xl font-light ${
+                      isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                    }`}
+                  >
                     {lang === 'fa'
                       ? 'دوگانگی رنگی: شب و ساعت طلایی'
                       : 'Duality of Night & Golden Hour'}
                   </h2>
                 </div>
-                <p className="text-xs text-[#8C7F6A] font-light">
+                <p
+                  className={`text-xs font-light ${
+                    isDark ? 'text-[#A89E8B]' : 'text-[#8C7F6A]'
+                  }`}
+                >
                   {lang === 'fa'
                     ? 'برای کپی کد رنگ، روی هر کارت کلیک کنید.'
                     : 'Click any swatch to copy its exact HEX value.'}
@@ -470,11 +712,19 @@ export function App() {
                       key={swatch.hex}
                       type="button"
                       onClick={() => handleCopyHex(swatch.hex)}
-                      className="group text-start rounded-[1.75rem] overflow-hidden border border-[#1A1815]/8 bg-white/80 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_-24px_rgba(150,120,25,0.28)] cursor-pointer flex flex-col"
+                      className={`group text-start rounded-[1.75rem] overflow-hidden border backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 cursor-pointer flex flex-col ${
+                        isDark
+                          ? 'border-white/12 bg-[#13110D]/85 hover:border-[#E6B800]/50 hover:shadow-[0_22px_50px_-24px_rgba(230,184,0,0.3)]'
+                          : 'border-[#1A1815]/8 bg-white/80 hover:shadow-[0_22px_50px_-24px_rgba(150,120,25,0.28)]'
+                      }`}
                     >
                       <div
                         className={`h-44 w-full relative p-5 flex items-end justify-between ${
-                          swatch.border ? 'border-b border-[#1A1815]/8' : ''
+                          swatch.border
+                            ? isDark
+                              ? 'border-b border-white/10'
+                              : 'border-b border-[#1A1815]/8'
+                            : ''
                         }`}
                         style={{ backgroundColor: swatch.hex }}
                       >
@@ -506,10 +756,18 @@ export function App() {
                         </span>
                       </div>
                       <div className="p-5 space-y-1.5 flex-1">
-                        <h3 className="text-sm font-medium text-[#1A1815]">
+                        <h3
+                          className={`text-sm font-medium ${
+                            isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                          }`}
+                        >
                           {lang === 'fa' ? swatch.nameFa : swatch.nameEn}
                         </h3>
-                        <p className="text-[11px] leading-relaxed text-[#6E6557] font-light">
+                        <p
+                          className={`text-[11px] leading-relaxed font-light ${
+                            isDark ? 'text-[#A59C8C]' : 'text-[#6E6557]'
+                          }`}
+                        >
                           {lang === 'fa' ? swatch.roleFa : swatch.roleEn}
                         </p>
                       </div>
@@ -528,7 +786,7 @@ export function App() {
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch"
             >
               {/* Final Wordmark Card inside #222222 Charcoal Surface */}
-              <div className="lg:col-span-6 rounded-[2.2rem] bg-[#222222] text-[#F8F5EE] p-8 sm:p-12 flex flex-col justify-between space-y-10 shadow-[0_28px_80px_-30px_rgba(0,0,0,0.45)]">
+              <div className="lg:col-span-6 rounded-[2.2rem] bg-[#222222] text-[#F8F5EE] p-8 sm:p-12 border border-[#E6B800]/18 flex flex-col justify-between space-y-10 shadow-[0_28px_80px_-30px_rgba(0,0,0,0.45)]">
                 <div className="space-y-3">
                   <span className="inline-block rounded-full bg-[#E6B800] text-[#1A1815] px-4 py-1 text-[11px] font-sans-latin font-medium tracking-[0.12em]">
                     Final Wordmark
@@ -576,36 +834,74 @@ export function App() {
               </div>
 
               {/* Editorial Web Typography Pairing */}
-              <div className="lg:col-span-6 rounded-[2.2rem] bg-white/75 backdrop-blur-md border border-[#E6B800]/20 p-8 sm:p-12 flex flex-col justify-between space-y-10">
+              <div
+                className={`lg:col-span-6 rounded-[2.2rem] backdrop-blur-md border p-8 sm:p-12 flex flex-col justify-between space-y-10 transition-colors ${
+                  isDark
+                    ? 'bg-[#12100C]/85 border-[#E6B800]/20'
+                    : 'bg-white/75 border-[#E6B800]/20'
+                }`}
+              >
                 <div className="space-y-3">
-                  <span className="font-sans-latin text-[11px] uppercase tracking-[0.26em] text-[#A68938]">
+                  <span
+                    className={`font-sans-latin text-[11px] uppercase tracking-[0.26em] ${
+                      isDark ? 'text-[#E6B800]' : 'text-[#A68938]'
+                    }`}
+                  >
                     EDITORIAL TYPOGRAPHY PAIRING
                   </span>
-                  <h3 className="font-editorial text-3xl sm:text-4xl font-light text-[#1A1815]">
+                  <h3
+                    className={`font-editorial text-3xl sm:text-4xl font-light ${
+                      isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                    }`}
+                  >
                     {lang === 'fa' ? 'تایپوگرافی مجله‌ای و مینیمال' : 'High-Fashion Serif & Minimal Sans'}
                   </h3>
                 </div>
 
                 <div className="space-y-8">
-                  <div className="pb-7 border-b border-[#1A1815]/8 space-y-2">
-                    <div className="flex items-center justify-between text-[11px] font-sans-latin text-[#8C7B52] uppercase tracking-[0.2em]">
+                  <div
+                    className={`pb-7 border-b space-y-2 ${
+                      isDark ? 'border-white/10' : 'border-[#1A1815]/8'
+                    }`}
+                  >
+                    <div
+                      className={`flex items-center justify-between text-[11px] font-sans-latin uppercase tracking-[0.2em] ${
+                        isDark ? 'text-[#C8B273]' : 'text-[#8C7B52]'
+                      }`}
+                    >
                       <span>Display / Editorial Headlines</span>
                       <span>Cormorant Garamond</span>
                     </div>
-                    <p className="font-editorial text-4xl sm:text-5xl font-light text-[#1A1815] tracking-wide">
+                    <p
+                      className={`font-editorial text-4xl sm:text-5xl font-light tracking-wide ${
+                        isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                      }`}
+                    >
                       Grace in Every Crescent
                     </p>
-                    <p className="font-editorial italic text-xl text-[#8C7434]">
+                    <p
+                      className={`font-editorial italic text-xl ${
+                        isDark ? 'text-[#E6B800]' : 'text-[#8C7434]'
+                      }`}
+                    >
                       Aa Bb Cc Dd Ee · 01 02 03 04
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px] font-sans-latin text-[#8C7B52] uppercase tracking-[0.2em]">
+                    <div
+                      className={`flex items-center justify-between text-[11px] font-sans-latin uppercase tracking-[0.2em] ${
+                        isDark ? 'text-[#C8B273]' : 'text-[#8C7B52]'
+                      }`}
+                    >
                       <span>Body & Interface</span>
                       <span>DM Sans · Vazirmatn</span>
                     </div>
-                    <p className="text-base sm:text-lg font-light text-[#1A1815] leading-relaxed">
+                    <p
+                      className={`text-base sm:text-lg font-light leading-relaxed ${
+                        isDark ? 'text-[#D8D0C2]' : 'text-[#1A1815]'
+                      }`}
+                    >
                       {lang === 'fa'
                         ? 'وقار در هر هلال — سادگی، تنفس بصری و خوانایی نرم برای متون فارسی و انگلیسی.'
                         : 'Clean geometric clarity for body copy, captions, and refined luxury UI controls.'}
@@ -630,10 +926,18 @@ export function App() {
               className="flex flex-col lg:flex-row lg:items-end justify-between gap-8"
             >
               <div className="max-w-2xl space-y-3">
-                <span className="font-sans-latin text-[11px] uppercase tracking-[0.28em] text-[#A68938]">
+                <span
+                  className={`font-sans-latin text-[11px] uppercase tracking-[0.28em] ${
+                    isDark ? 'text-[#E6B800]' : 'text-[#A68938]'
+                  }`}
+                >
                   04 · THE LOOKBOOK · COLLECTIONS
                 </span>
-                <h2 className="font-editorial text-4xl sm:text-6xl font-light text-[#1A1815]">
+                <h2
+                  className={`font-editorial text-4xl sm:text-6xl font-light ${
+                    isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                  }`}
+                >
                   {lang === 'fa'
                     ? 'گالری کالکشن‌ها و استایلینگ'
                     : 'Editorial Lookbook & Collections'}
@@ -658,8 +962,12 @@ export function App() {
                       onClick={() => setActiveCollection(tab.key)}
                       className={`px-5 py-2 rounded-full text-xs transition-all cursor-pointer border ${
                         active
-                          ? 'bg-[#1A1815] text-[#FAF7F2] border-[#1A1815]'
-                          : 'bg-white/65 text-[#5A5144] border-[#1A1815]/10 hover:border-[#E6B800]/60'
+                          ? isDark
+                            ? 'bg-[#E6B800] text-[#14120E] border-[#E6B800] font-medium'
+                            : 'bg-[#1A1815] text-[#FAF7F2] border-[#1A1815]'
+                          : isDark
+                            ? 'bg-white/5 text-[#C6BEB0] border-white/12 hover:border-[#E6B800]/60'
+                            : 'bg-white/65 text-[#5A5144] border-[#1A1815]/10 hover:border-[#E6B800]/60'
                       }`}
                     >
                       {lang === 'fa' ? tab.fa : tab.en}
@@ -676,7 +984,6 @@ export function App() {
             >
               <AnimatePresence mode="popLayout">
                 {filteredLookbook.map((item, idx) => {
-                  // Create an airy editorial magazine rhythm (7/5 alternating with 5/7)
                   const spanClass =
                     idx % 4 === 0
                       ? 'md:col-span-7'
@@ -697,24 +1004,42 @@ export function App() {
                       onClick={() => setLightboxItem(item)}
                       className={`${spanClass} group cursor-pointer space-y-4`}
                     >
-                      <div className="relative overflow-hidden rounded-[2rem] bg-[#EFE9DC] border border-white/80 shadow-[0_24px_70px_-36px_rgba(110,88,20,0.28)]">
+                      <div
+                        className={`relative overflow-hidden rounded-[2rem] border transition-colors ${
+                          isDark
+                            ? 'bg-[#15130E] border-white/10 shadow-[0_24px_70px_-36px_rgba(230,184,0,0.22)]'
+                            : 'bg-[#EFE9DC] border-white/80 shadow-[0_24px_70px_-36px_rgba(110,88,20,0.28)]'
+                        }`}
+                      >
                         <img
                           src={item.image}
                           alt={lang === 'fa' ? item.titleFa : item.titleEn}
                           loading="lazy"
                           className="w-full h-[340px] sm:h-[420px] object-cover transition-transform duration-1000 group-hover:scale-[1.04]"
                         />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                       </div>
                       <div className="px-2 flex items-start justify-between gap-4">
                         <div className="space-y-1">
-                          <span className="font-sans-latin text-[10px] uppercase tracking-[0.24em] text-[#A68938]">
+                          <span
+                            className={`font-sans-latin text-[10px] uppercase tracking-[0.24em] ${
+                              isDark ? 'text-[#E6B800]' : 'text-[#A68938]'
+                            }`}
+                          >
                             {lang === 'fa' ? item.tagFa : item.tagEn}
                           </span>
-                          <h3 className="font-editorial text-2xl sm:text-[26px] font-light text-[#1A1815]">
+                          <h3
+                            className={`font-editorial text-2xl sm:text-[26px] font-light ${
+                              isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                            }`}
+                          >
                             {lang === 'fa' ? item.titleFa : item.titleEn}
                           </h3>
-                          <p className="text-xs leading-relaxed text-[#696053] font-light max-w-lg">
+                          <p
+                            className={`text-xs leading-relaxed font-light max-w-lg ${
+                              isDark ? 'text-[#A89F90]' : 'text-[#696053]'
+                            }`}
+                          >
                             {lang === 'fa' ? item.captionFa : item.captionEn}
                           </p>
                         </div>
@@ -732,15 +1057,25 @@ export function App() {
             ============================================================ */}
         <section
           id="craft"
-          className="py-28 sm:py-36 px-5 sm:px-10 bg-[#F3EEE4]/75 border-y border-[#E6B800]/15"
+          className={`py-28 sm:py-36 px-5 sm:px-10 border-y border-[#E6B800]/15 transition-colors ${
+            isDark ? 'bg-[#100E0A]/80' : 'bg-[#F3EEE4]/75'
+          }`}
         >
           <div className="mx-auto max-w-[1320px]">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
               <div className="lg:col-span-5 space-y-6">
-                <span className="font-sans-latin text-[11px] uppercase tracking-[0.28em] text-[#A68938]">
+                <span
+                  className={`font-sans-latin text-[11px] uppercase tracking-[0.28em] ${
+                    isDark ? 'text-[#E6B800]' : 'text-[#A68938]'
+                  }`}
+                >
                   05 · REAL CRAFTSMANSHIP · MACRO
                 </span>
-                <h2 className="font-editorial text-4xl sm:text-5xl font-light text-[#1A1815] leading-tight">
+                <h2
+                  className={`font-editorial text-4xl sm:text-5xl font-light leading-tight ${
+                    isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                  }`}
+                >
                   {lang === 'fa'
                     ? 'نمای ماکرو و ظرافت دوخت'
                     : 'Craftsmanship in Every Stitch'}
@@ -755,13 +1090,25 @@ export function App() {
                     transition={{ duration: 0.4 }}
                     className="space-y-3 pt-2"
                   >
-                    <p className="font-sans-latin text-xs uppercase tracking-[0.22em] text-[#9A7D28]">
+                    <p
+                      className={`font-sans-latin text-xs uppercase tracking-[0.22em] ${
+                        isDark ? 'text-[#E6C34D]' : 'text-[#9A7D28]'
+                      }`}
+                    >
                       {lang === 'fa' ? currentMacro.labelFa : currentMacro.labelEn}
                     </p>
-                    <h3 className="font-editorial text-2xl sm:text-3xl font-light text-[#1A1815]">
+                    <h3
+                      className={`font-editorial text-2xl sm:text-3xl font-light ${
+                        isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                      }`}
+                    >
                       {lang === 'fa' ? currentMacro.titleFa : currentMacro.titleEn}
                     </h3>
-                    <p className="text-sm leading-[1.9] text-[#5E5548] font-light">
+                    <p
+                      className={`text-sm leading-[1.9] font-light ${
+                        isDark ? 'text-[#B2A99A]' : 'text-[#5E5548]'
+                      }`}
+                    >
                       {lang === 'fa' ? currentMacro.detailFa : currentMacro.detailEn}
                     </p>
                   </motion.div>
@@ -774,25 +1121,33 @@ export function App() {
                     onClick={() =>
                       setMacroIndex((i) => (i - 1 + MACRO_SLIDES.length) % MACRO_SLIDES.length)
                     }
-                    className="w-11 h-11 rounded-full border border-[#1A1815]/15 bg-white/80 flex items-center justify-center hover:border-[#E6B800] transition-colors cursor-pointer"
+                    className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                      isDark
+                        ? 'border-white/15 bg-white/5 hover:border-[#E6B800] text-[#F8F5EE]'
+                        : 'border-[#1A1815]/15 bg-white/80 hover:border-[#E6B800] text-[#1A1815]'
+                    }`}
                     aria-label="Previous macro slide"
                   >
                     {lang === 'fa' ? (
-                      <ChevronRight className="w-4 h-4 text-[#1A1815]" />
+                      <ChevronRight className="w-4 h-4" />
                     ) : (
-                      <ChevronLeft className="w-4 h-4 text-[#1A1815]" />
+                      <ChevronLeft className="w-4 h-4" />
                     )}
                   </button>
                   <button
                     type="button"
                     onClick={() => setMacroIndex((i) => (i + 1) % MACRO_SLIDES.length)}
-                    className="w-11 h-11 rounded-full border border-[#1A1815]/15 bg-white/80 flex items-center justify-center hover:border-[#E6B800] transition-colors cursor-pointer"
+                    className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                      isDark
+                        ? 'border-white/15 bg-white/5 hover:border-[#E6B800] text-[#F8F5EE]'
+                        : 'border-[#1A1815]/15 bg-white/80 hover:border-[#E6B800] text-[#1A1815]'
+                    }`}
                     aria-label="Next macro slide"
                   >
                     {lang === 'fa' ? (
-                      <ChevronLeft className="w-4 h-4 text-[#1A1815]" />
+                      <ChevronLeft className="w-4 h-4" />
                     ) : (
-                      <ChevronRight className="w-4 h-4 text-[#1A1815]" />
+                      <ChevronRight className="w-4 h-4" />
                     )}
                   </button>
 
@@ -805,7 +1160,9 @@ export function App() {
                         className={`h-1.5 rounded-full transition-all cursor-pointer ${
                           idx === macroIndex
                             ? 'w-8 bg-[#E6B800]'
-                            : 'w-2 bg-[#1A1815]/20 hover:bg-[#1A1815]/40'
+                            : isDark
+                              ? 'w-2 bg-white/25 hover:bg-white/45'
+                              : 'w-2 bg-[#1A1815]/20 hover:bg-[#1A1815]/40'
                         }`}
                         aria-label={`Macro slide ${idx + 1}`}
                       />
@@ -815,7 +1172,13 @@ export function App() {
               </div>
 
               <div className="lg:col-span-7">
-                <div className="relative rounded-[2.2rem] overflow-hidden border border-white/85 shadow-[0_32px_90px_-34px_rgba(120,96,24,0.3)] bg-[#EAE2D3] aspect-[16/11]">
+                <div
+                  className={`relative rounded-[2.2rem] overflow-hidden border aspect-[16/11] ${
+                    isDark
+                      ? 'border-white/12 shadow-[0_32px_90px_-34px_rgba(230,184,0,0.25)] bg-[#17140F]'
+                      : 'border-white/85 shadow-[0_32px_90px_-34px_rgba(120,96,24,0.3)] bg-[#EAE2D3]'
+                  }`}
+                >
                   <AnimatePresence mode="wait">
                     <motion.img
                       key={currentMacro.id}
@@ -846,23 +1209,35 @@ export function App() {
               variants={fadeUp}
               className="text-center max-w-2xl mx-auto space-y-4"
             >
-              <span className="font-sans-latin text-[11px] uppercase tracking-[0.3em] text-[#A68938]">
+              <span
+                className={`font-sans-latin text-[11px] uppercase tracking-[0.3em] ${
+                  isDark ? 'text-[#E6B800]' : 'text-[#A68938]'
+                }`}
+              >
                 06 · DIGITAL APPLICATIONS · MAHIMSHOP
               </span>
-              <h2 className="font-editorial text-4xl sm:text-5xl font-light text-[#1A1815]">
+              <h2
+                className={`font-editorial text-4xl sm:text-5xl font-light ${
+                  isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                }`}
+              >
                 {lang === 'fa'
                   ? 'فریم‌های رسمی دیجیتال و اپلیکیشن'
                   : 'Official Digital Containers'}
               </h2>
-              <p className="text-sm text-[#62594C] font-light leading-relaxed">
+              <p
+                className={`text-sm font-light leading-relaxed ${
+                  isDark ? 'text-[#B2A99A]' : 'text-[#62594C]'
+                }`}
+              >
                 {lang === 'fa'
                   ? 'نشان نهایی ماهیم در دو قالب استاندارد Squircle و Circle با پس‌زمینه سفید خالص و لوگوتایپ رسمی MAHIMSHOP در زیر فریم.'
                   : 'The final MAHIM mark housed in pure white Squircle and Circle containers, paired with the official rounded MAHIMSHOP wordmark beneath.'}
               </p>
             </motion.div>
 
-            {/* Dark Showcase matching the Brand Book PDF */}
-            <div className="rounded-[2.6rem] bg-[#000000] p-10 sm:p-16 lg:p-20 border border-[#E6B800]/20 shadow-[0_36px_100px_-36px_rgba(0,0,0,0.65)]">
+            {/* Dark Showcase matching the Brand Book Sheet */}
+            <div className="rounded-[2.6rem] bg-[#000000] p-10 sm:p-16 lg:p-20 border border-[#E6B800]/22 shadow-[0_36px_100px_-36px_rgba(0,0,0,0.65)]">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center justify-items-center">
                 {/* Squircle Container */}
                 <div className="flex flex-col items-center gap-7">
@@ -896,18 +1271,34 @@ export function App() {
       </main>
 
       {/* Minimalist Fashion House Footer */}
-      <footer className="relative z-10 border-t border-[#E6B800]/18 py-16 px-5 sm:px-10 bg-[#FAF7F2]/80 backdrop-blur-md">
+      <footer
+        className={`relative z-10 border-t border-[#E6B800]/18 py-16 px-5 sm:px-10 backdrop-blur-md transition-colors ${
+          isDark ? 'bg-[#0B0A08]/85' : 'bg-[#FAF7F2]/80'
+        }`}
+      >
         <div className="mx-auto max-w-[1320px] flex flex-col sm:flex-row items-center justify-between gap-8">
           <div className="flex items-center gap-4">
             <MahimMark className="w-8 h-10" />
             <div className="space-y-1">
-              <MahimWordmark className="h-4" color="#1A1815" variant="mahimshop" />
-              <p className="font-editorial italic text-sm text-[#8C7434]">
+              <MahimWordmark
+                className="h-4"
+                color={isDark ? '#F8F5EE' : '#1A1815'}
+                variant="mahimshop"
+              />
+              <p
+                className={`font-editorial italic text-sm ${
+                  isDark ? 'text-[#E6B800]' : 'text-[#8C7434]'
+                }`}
+              >
                 Grace in Every Crescent.
               </p>
             </div>
           </div>
-          <p className="font-sans-latin text-[11px] uppercase tracking-[0.24em] text-[#8E816B]">
+          <p
+            className={`font-sans-latin text-[11px] uppercase tracking-[0.24em] ${
+              isDark ? 'text-[#9A917E]' : 'text-[#8E816B]'
+            }`}
+          >
             © {new Date().getFullYear()} MAHIM · DIGITAL IDENTITY BRAND BOOK
           </p>
         </div>
@@ -921,14 +1312,18 @@ export function App() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setLightboxItem(null)}
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-10"
+            className="fixed inset-0 z-50 bg-black/82 backdrop-blur-md flex items-center justify-center p-4 sm:p-10"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-5xl w-full rounded-[2rem] overflow-hidden bg-[#FAF7F2] shadow-2xl"
+              className={`relative max-w-5xl w-full rounded-[2rem] overflow-hidden shadow-2xl border ${
+                isDark
+                  ? 'bg-[#12100C] border-[#E6B800]/22'
+                  : 'bg-[#FAF7F2] border-white/60'
+              }`}
             >
               <button
                 type="button"
@@ -945,13 +1340,25 @@ export function App() {
               />
               <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="font-sans-latin text-[10px] uppercase tracking-[0.24em] text-[#A68938]">
+                  <span
+                    className={`font-sans-latin text-[10px] uppercase tracking-[0.24em] ${
+                      isDark ? 'text-[#E6B800]' : 'text-[#A68938]'
+                    }`}
+                  >
                     {lang === 'fa' ? lightboxItem.tagFa : lightboxItem.tagEn}
                   </span>
-                  <h3 className="font-editorial text-2xl sm:text-3xl font-light text-[#1A1815]">
+                  <h3
+                    className={`font-editorial text-2xl sm:text-3xl font-light ${
+                      isDark ? 'text-[#F8F5EE]' : 'text-[#1A1815]'
+                    }`}
+                  >
                     {lang === 'fa' ? lightboxItem.titleFa : lightboxItem.titleEn}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#62594C] font-light">
+                  <p
+                    className={`text-xs sm:text-sm font-light ${
+                      isDark ? 'text-[#B2A99A]' : 'text-[#62594C]'
+                    }`}
+                  >
                     {lang === 'fa' ? lightboxItem.captionFa : lightboxItem.captionEn}
                   </p>
                 </div>

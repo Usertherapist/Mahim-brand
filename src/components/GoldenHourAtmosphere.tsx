@@ -9,15 +9,20 @@ interface Mote {
   baseVy: number;
   radius: number;
   alpha: number;
-  targetAlpha: number;
   phase: number;
   twinkleSpeed: number;
-  depth: number; // 0.35 (far bokeh) to 1.0 (crisp foreground)
+  depth: number;
   hueShift: number;
 }
 
-export const GoldenHourAtmosphere: React.FC = () => {
+interface GoldenHourAtmosphereProps {
+  theme: 'light' | 'dark';
+}
+
+export const GoldenHourAtmosphere: React.FC<GoldenHourAtmosphereProps> = ({ theme }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -45,8 +50,7 @@ export const GoldenHourAtmosphere: React.FC = () => {
     resize();
     window.addEventListener('resize', resize);
 
-    // Create luminous golden-hour dust & pollen motes
-    const moteCount = width < 768 ? 42 : 76;
+    const moteCount = width < 768 ? 44 : 78;
     const motes: Mote[] = Array.from({ length: moteCount }, () => {
       const isBokeh = Math.random() < 0.18;
       const depth = isBokeh ? 0.35 + Math.random() * 0.25 : 0.6 + Math.random() * 0.4;
@@ -63,7 +67,6 @@ export const GoldenHourAtmosphere: React.FC = () => {
         baseVy,
         radius,
         alpha: isBokeh ? 0.12 + Math.random() * 0.14 : 0.25 + Math.random() * 0.45,
-        targetAlpha: isBokeh ? 0.18 : 0.55,
         phase: Math.random() * Math.PI * 2,
         twinkleSpeed: 0.006 + Math.random() * 0.014,
         depth,
@@ -71,7 +74,6 @@ export const GoldenHourAtmosphere: React.FC = () => {
       };
     });
 
-    // Smooth mouse state for "hand brushing through sunlit golden dust"
     const pointer = {
       x: -9999,
       y: -9999,
@@ -112,21 +114,19 @@ export const GoldenHourAtmosphere: React.FC = () => {
       ctx.clearRect(0, 0, width, height);
       time += 1;
 
-      // Decay pointer velocity smoothly
       pointer.vx *= 0.88;
       pointer.vy *= 0.88;
 
+      const isDark = themeRef.current === 'dark';
       const influenceRadius = 165;
 
       for (let i = 0; i < motes.length; i++) {
         const m = motes[i];
 
         if (!prefersReducedMotion) {
-          // Gentle organic sunlit air current
           const driftX = Math.sin(time * 0.0045 + m.phase) * 0.012;
           const driftY = Math.cos(time * 0.0038 + m.phase * 1.3) * 0.01;
 
-          // Mouse wake & soft parting interaction
           if (pointer.active) {
             const dx = m.x - pointer.x;
             const dy = m.y - pointer.y;
@@ -135,26 +135,20 @@ export const GoldenHourAtmosphere: React.FC = () => {
             if (distSq < influenceRadius * influenceRadius && distSq > 1) {
               const dist = Math.sqrt(distSq);
               const falloff = (1 - dist / influenceRadius) * (1 - dist / influenceRadius);
-
-              // Radial gentle parting (like fingers moving through air)
               const pushStrength = 0.42 * falloff * m.depth;
               m.vx += (dx / dist) * pushStrength;
               m.vy += (dy / dist) * pushStrength;
-
-              // Subtle swirl/wake carried by hand movement
               m.vx += pointer.vx * 0.055 * falloff * m.depth;
               m.vy += pointer.vy * 0.055 * falloff * m.depth;
             }
           }
 
-          // Smooth viscous return toward calm baseline drift
           m.vx += (m.baseVx + driftX - m.vx) * 0.032;
           m.vy += (m.baseVy + driftY - m.vy) * 0.032;
 
           m.x += m.vx;
           m.y += m.vy;
 
-          // Seamless wrap around viewport edges
           const pad = m.radius * 3 + 20;
           if (m.x < -pad) m.x = width + pad;
           if (m.x > width + pad) m.x = -pad;
@@ -162,18 +156,23 @@ export const GoldenHourAtmosphere: React.FC = () => {
           if (m.y > height + pad) m.y = -pad;
         }
 
-        // Gentle golden shimmer
         const shimmer = 0.62 + 0.38 * Math.sin(time * m.twinkleSpeed + m.phase);
-        const currentAlpha = m.alpha * shimmer;
+        const currentAlpha = m.alpha * shimmer * (isDark ? 1.15 : 1.0);
 
-        // Luminous warm gold radial gradient for each mote
-        const glowRadius = m.radius * 3.2;
+        const glowRadius = m.radius * (isDark ? 3.6 : 3.2);
         const grad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, glowRadius);
-        const coreColor =
-          m.hueShift > 0.45
+
+        const coreColor = isDark
+          ? m.hueShift > 0.45
+            ? `rgba(248, 214, 96, ${Math.min(1, currentAlpha).toFixed(3)})`
+            : `rgba(230, 184, 0, ${Math.min(1, currentAlpha).toFixed(3)})`
+          : m.hueShift > 0.45
             ? `rgba(230, 184, 0, ${currentAlpha.toFixed(3)})`
             : `rgba(246, 212, 102, ${currentAlpha.toFixed(3)})`;
-        const midColor = `rgba(240, 198, 65, ${(currentAlpha * 0.38).toFixed(3)})`;
+
+        const midColor = isDark
+          ? `rgba(230, 184, 0, ${(currentAlpha * 0.34).toFixed(3)})`
+          : `rgba(240, 198, 65, ${(currentAlpha * 0.38).toFixed(3)})`;
 
         grad.addColorStop(0, coreColor);
         grad.addColorStop(0.42, midColor);
@@ -198,43 +197,49 @@ export const GoldenHourAtmosphere: React.FC = () => {
     };
   }, []);
 
+  const isDark = theme === 'dark';
+
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden transition-opacity duration-700"
       aria-hidden="true"
     >
-      {/* Progressive-blur Golden Hour Sunbeams & Warm Atmospheric Glows */}
+      {/* Progressive-blur Golden Hour / Nocturnal Gold Light Washes */}
       <div
-        className="animate-golden-drift absolute -top-[18%] -right-[10%] w-[62vw] h-[62vw] max-w-[920px] max-h-[920px] rounded-full blur-[130px]"
+        className="animate-golden-drift absolute -top-[18%] -right-[10%] w-[62vw] h-[62vw] max-w-[920px] max-h-[920px] rounded-full blur-[130px] transition-all duration-700"
         style={{
-          background:
-            'radial-gradient(circle, rgba(246, 212, 102, 0.32) 0%, rgba(230, 184, 0, 0.14) 42%, rgba(250, 247, 242, 0) 75%)',
+          background: isDark
+            ? 'radial-gradient(circle, rgba(230, 184, 0, 0.22) 0%, rgba(180, 138, 0, 0.08) 44%, rgba(8, 7, 5, 0) 75%)'
+            : 'radial-gradient(circle, rgba(246, 212, 102, 0.32) 0%, rgba(230, 184, 0, 0.14) 42%, rgba(250, 247, 242, 0) 75%)',
         }}
       />
 
       <div
-        className="animate-golden-ray absolute -top-[20%] right-[12%] w-[36vw] h-[95vh] blur-[110px]"
+        className="animate-golden-ray absolute -top-[20%] right-[12%] w-[36vw] h-[95vh] blur-[110px] transition-all duration-700"
         style={{
-          background:
-            'linear-gradient(165deg, rgba(255, 232, 158, 0.32) 0%, rgba(230, 184, 0, 0.11) 48%, rgba(250, 247, 242, 0) 85%)',
+          background: isDark
+            ? 'linear-gradient(165deg, rgba(230, 184, 0, 0.16) 0%, rgba(190, 145, 0, 0.06) 48%, rgba(8, 7, 5, 0) 85%)'
+            : 'linear-gradient(165deg, rgba(255, 232, 158, 0.32) 0%, rgba(230, 184, 0, 0.11) 48%, rgba(250, 247, 242, 0) 85%)',
         }}
       />
 
       <div
-        className="animate-golden-drift absolute top-[45%] -left-[14%] w-[48vw] h-[48vw] max-w-[740px] max-h-[740px] rounded-full blur-[150px]"
+        className="animate-golden-drift absolute top-[45%] -left-[14%] w-[48vw] h-[48vw] max-w-[740px] max-h-[740px] rounded-full blur-[150px] transition-all duration-700"
         style={{
           animationDelay: '-7s',
-          background:
-            'radial-gradient(circle, rgba(245, 215, 118, 0.22) 0%, rgba(230, 184, 0, 0.07) 52%, rgba(250, 247, 242, 0) 78%)',
+          background: isDark
+            ? 'radial-gradient(circle, rgba(230, 184, 0, 0.14) 0%, rgba(160, 120, 0, 0.04) 52%, rgba(8, 7, 5, 0) 78%)'
+            : 'radial-gradient(circle, rgba(245, 215, 118, 0.22) 0%, rgba(230, 184, 0, 0.07) 52%, rgba(250, 247, 242, 0) 78%)',
         }}
       />
 
       <div
-        className="animate-golden-drift absolute -bottom-[16%] right-[18%] w-[52vw] h-[40vw] max-w-[820px] rounded-full blur-[140px]"
+        className="animate-golden-drift absolute -bottom-[16%] right-[18%] w-[52vw] h-[40vw] max-w-[820px] rounded-full blur-[140px] transition-all duration-700"
         style={{
           animationDelay: '-12s',
-          background:
-            'radial-gradient(circle, rgba(252, 228, 152, 0.24) 0%, rgba(230, 184, 0, 0.08) 48%, rgba(250, 247, 242, 0) 76%)',
+          background: isDark
+            ? 'radial-gradient(circle, rgba(230, 184, 0, 0.16) 0%, rgba(140, 105, 0, 0.05) 48%, rgba(8, 7, 5, 0) 76%)'
+            : 'radial-gradient(circle, rgba(252, 228, 152, 0.24) 0%, rgba(230, 184, 0, 0.08) 48%, rgba(250, 247, 242, 0) 76%)',
         }}
       />
 
